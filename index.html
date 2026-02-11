@@ -3,124 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tarix Testlari</title>
+    <title>Tarix Maktabi</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #fff);
+            --text-color: var(--tg-theme-text-color, #000);
+            --button-color: var(--tg-theme-button-color, #3390ec);
+            --button-text: var(--tg-theme-button-text-color, #fff);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            --hint-color: #888;
+        }
+
         body {
-            font-family: sans-serif;
-            background-color: var(--tg-theme-bg-color, #fff);
-            color: var(--tg-theme-text-color, #000);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* --- MENYU QISMI DIZAYNI --- */
+        .menu-container {
             padding: 20px;
             text-align: center;
         }
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            margin: 10px 0;
-            background-color: var(--tg-theme-button-color, #3390ec);
-            color: var(--tg-theme-button-text-color, #fff);
+
+        .app-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Ikki ustunli */
+            gap: 15px;
+        }
+
+        .menu-card {
+            background-color: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100px;
+        }
+
+        .menu-card:active {
+            transform: scale(0.95);
+        }
+
+        .menu-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .menu-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* --- SAHIFA (SECTION) DIZAYNI --- */
+        .section {
+            display: none; /* Boshida hamma sahifa yashirin bo'ladi */
+            padding: 20px;
+            min-height: 100vh;
+            animation: fadeIn 0.3s;
+        }
+
+        .back-btn {
+            background: none;
             border: none;
-            border-radius: 8px;
+            color: var(--button-color);
             font-size: 16px;
             cursor: pointer;
-        }
-        .option {
-            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
-            color: var(--tg-theme-text-color, #000);
-            border: 1px solid #ccc;
-        }
-        .hidden { display: none; }
-        #result { font-weight: bold; font-size: 18px; margin-top: 20px; }
-    </style>
-</head>
-<body>
-
-    <h1>Tarix Testlari</h1>
-    
-    <div id="quiz-container">
-        <p id="question-text" style="font-size: 18px; margin-bottom: 20px;">Savol yuklanmoqda...</p>
-        <div id="options"></div>
-    </div>
-
-    <div id="result" class="hidden"></div>
-    <button id="restart-btn" class="btn hidden" onclick="restartQuiz()">Qayta boshlash</button>
-
-    <script>
-        let tg = window.Telegram.WebApp;
-        tg.expand(); // Ilovani to'liq ekranga yoyish
-
-        // TEST SAVOLLARI (Shu yerni o'zgartirib ko'paytirasiz)
-        const questions = [
-            {
-                text: "Amir Temur nechanchi yilda tug'ilgan?",
-                options: ["1336-yil", "1441-yil", "1346-yil", "1220-yil"],
-                correct: 0 // 0 - bu birinchi variant to'g'ri degani
-            },
-            {
-                text: "Mirzo Ulug'bek rasadxonasi qaysi shaharda joylashgan?",
-                options: ["Buxoro", "Samarqand", "Xiva", "Qo'qon"],
-                correct: 1 // 1 - bu ikkinchi variant
-            },
-            {
-                text: "O'zbekiston BMTga qachon a'zo bo'lgan?",
-                options: ["1991-yil 1-sentyabr", "1992-yil 2-mart", "1992-yil 8-dekabr", "1993-yil 4-yanvar"],
-                correct: 1
-            }
-        ];
-
-        let currentQuestionIndex = 0;
-        let score = 0;
-
-        function loadQuestion() {
-            const q = questions[currentQuestionIndex];
-            document.getElementById("question-text").innerText = q.text;
-            const optionsDiv = document.getElementById("options");
-            optionsDiv.innerHTML = "";
-
-            q.options.forEach((opt, index) => {
-                const btn = document.createElement("button");
-                btn.className = "btn option";
-                btn.innerText = opt;
-                btn.onclick = () => checkAnswer(index);
-                optionsDiv.appendChild(btn);
-            });
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0;
         }
 
-        function checkAnswer(selectedIndex) {
-            if (selectedIndex === questions[currentQuestionIndex].correct) {
-                score++;
-                tg.showPopup({ title: "To'g'ri!", message: "Javobingiz to'g'ri.", buttons: [{type: "ok"}] });
-            } else {
-                tg.showPopup({ title: "Xato!", message: "Afsuski, noto'g'ri javob.", buttons: [{type: "close"}] });
-            }
+        .hidden { display: none !important; }
+        .visible { display: block !important; }
 
-            currentQuestionIndex++;
-            if (currentQuestionIndex < questions.length) {
-                loadQuestion();
-            } else {
-                showResults();
-            }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        function showResults() {
-            document.getElementById("quiz-container").classList.add("hidden");
-            const resultDiv = document.getElementById("result");
-            resultDiv.classList.remove("hidden");
-            resultDiv.innerHTML = `Test tugadi!<br>Siz ${questions.length} ta savoldan ${score} tasini topdingiz.`;
-            document.getElementById("restart-btn").classList.remove("hidden");
-        }
-
-        function restartQuiz() {
-            score = 0;
-            currentQuestionIndex = 0;
-            document.getElementById("quiz-container").classList.remove("hidden");
-            document.getElementById("result").classList.add("hidden");
-            document.getElementById("restart-btn").classList.add("hidden");
-            loadQuestion();
-        }
-
-        loadQuestion();
-    </script>
-</body>
-</html>
+        /* --- TEST DIZAYNI (Eski kodlar) --- */
+        .option-btn {
+            width: 100%;
