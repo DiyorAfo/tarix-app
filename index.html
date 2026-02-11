@@ -103,3 +103,242 @@
         /* --- TEST DIZAYNI (Eski kodlar) --- */
         .option-btn {
             width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: var(--secondary-bg);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 16px;
+            color: var(--text-color);
+        }
+        .correct { background-color: #d4edda !important; border-color: #28a745; color: #155724; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545; color: #721c24; }
+        
+        /* Aloqa bo'limi uchun */
+        .contact-item {
+            background: var(--secondary-bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="main-menu" class="menu-container visible">
+        <div class="app-title">🏛 Tarix Maktabi</div>
+        
+        <div class="menu-grid">
+            <div class="menu-card" onclick="openSection('certificate-section')">
+                <div class="menu-icon">📜</div>
+                <div class="menu-text">Milliy Sertifikat</div>
+            </div>
+
+            <div class="menu-card" onclick="openSection('written-section')">
+                <div class="menu-icon">✍️</div>
+                <div class="menu-text">Yozma Savollar</div>
+            </div>
+
+            <div class="menu-card" onclick="openSection('quiz-section'); startQuiz()">
+                <div class="menu-icon">🧠</div>
+                <div class="menu-text">Testlar</div>
+            </div>
+
+            <div class="menu-card" onclick="openSection('contact-section')">
+                <div class="menu-icon">📞</div>
+                <div class="menu-text">Biz bilan aloqa</div>
+            </div>
+        </div>
+        
+        <p style="margin-top: 40px; color: var(--hint-color); font-size: 12px;">v1.2 - Ergashev Diyorbek</p>
+    </div>
+
+    <div id="certificate-section" class="section">
+        <button class="back-btn" onclick="goHome()">⬅️ Bosh menyu</button>
+        <h2>Milliy Sertifikat</h2>
+        <p>Bu bo'limda Milliy sertifikat imtihoniga tayyorgarlik materiallari bo'ladi.</p>
+        <div style="padding: 20px; background: var(--secondary-bg); border-radius: 10px;">
+            🚧 Tez kunda bu yerga namunaviy testlar joylanadi.
+        </div>
+    </div>
+
+    <div id="written-section" class="section">
+        <button class="back-btn" onclick="goHome()">⬅️ Bosh menyu</button>
+        <h2>Yozma Savollar</h2>
+        <p>Tarix fanidan yozma ish va esse mavzulari:</p>
+        <ul style="line-height: 1.6;">
+            <li>Amir Temurning harbiy yurishlari tahlili.</li>
+            <li>Jadidchilik harakati namoyandalari.</li>
+            <li>O'zbekistonning mustaqillikka erishishi.</li>
+        </ul>
+    </div>
+
+    <div id="quiz-section" class="section">
+        <button class="back-btn" onclick="goHome()">⬅️ Bosh menyu</button>
+        
+        <div id="quiz-container">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <span id="question-count">Savol: 1/10</span>
+                <span id="score-display">Ball: 0</span>
+            </div>
+            
+            <h3 id="q-text" style="min-height: 60px;">Savol yuklanmoqda...</h3>
+            <div id="options-area"></div>
+            <p id="feedback" style="display: none; padding: 10px; border-radius: 8px; margin-top: 10px;"></p>
+            <button id="next-btn" onclick="nextQuestion()" style="display: none; width: 100%; padding: 15px; background: var(--button-color); color: #fff; border: none; border-radius: 10px; margin-top: 15px;">Keyingi savol</button>
+        </div>
+
+        <div id="result-container" class="hidden" style="text-align: center;">
+            <h2>Test Yakunlandi!</h2>
+            <div style="font-size: 40px; margin: 20px;">🏆</div>
+            <p id="result-message"></p>
+            <button onclick="startQuiz()" style="width: 100%; padding: 15px; background: var(--button-color); color: #fff; border: none; border-radius: 10px; margin-top: 10px;">Qayta ishlash</button>
+        </div>
+    </div>
+
+    <div id="contact-section" class="section">
+        <button class="back-btn" onclick="goHome()">⬅️ Bosh menyu</button>
+        <h2>Biz bilan aloqa</h2>
+        <div class="contact-item">
+            <span>👤</span>
+            <div>
+                <strong>Admin:</strong><br>
+                <a href="https://t.me/ErgashevDiyorbek" style="color: var(--button-color);">@ErgashevDiyorbek</a>
+            </div>
+        </div>
+        <div class="contact-item">
+            <span>📢</span>
+            <div>
+                <strong>Kanalimiz:</strong><br>
+                <a href="#" style="color: var(--button-color);">@Tarix_Maktabi</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // --- NAVIGATSIYA FUNKSIYALARI ---
+        function openSection(id) {
+            // Hamma bo'limlarni yopish
+            document.querySelectorAll('.section, .menu-container').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.section, .menu-container').forEach(el => el.classList.remove('visible'));
+            
+            // Kerakli bo'limni ochish
+            const section = document.getElementById(id);
+            section.classList.remove('hidden');
+            section.classList.add('visible');
+            
+            // Back button telegramnikiga o'xshab chiqishi uchun (ixtiyoriy)
+            tg.BackButton.show();
+            tg.BackButton.onClick(goHome);
+        }
+
+        function goHome() {
+            document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('main-menu').classList.remove('hidden');
+            document.getElementById('main-menu').classList.add('visible');
+            tg.BackButton.hide();
+        }
+
+        // --- TEST MANTIG'I ---
+        const questions = [
+            {
+                text: "Amir Temur nechanchi yilda tug'ilgan?",
+                options: ["1336-yil", "1441-yil", "1346-yil", "1220-yil"],
+                correct: 0,
+                explanation: "Amir Temur 1336-yil 9-aprelda Keshda tug'ilgan."
+            },
+            {
+                text: "Mirzo Ulug'bek rasadxonasi qaysi shaharda?",
+                options: ["Buxoro", "Samarqand", "Xiva", "Qo'qon"],
+                correct: 1,
+                explanation: "Rasadxona Samarqandda joylashgan."
+            },
+            {
+                text: "O'zbekiston BMTga qachon a'zo bo'ldi?",
+                options: ["1992-yil 2-mart", "1991-yil 1-sentyabr", "1992-yil 8-dekabr", "1993-yil"],
+                correct: 0,
+                explanation: "1992-yil 2-martda a'zo bo'lgan."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startQuiz() {
+            currentQ = 0;
+            score = 0;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('question-count').innerText = `Savol: ${currentQ + 1}/${questions.length}`;
+            document.getElementById('q-text').innerText = q.text;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+
+            const optsDiv = document.getElementById('options-area');
+            optsDiv.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, idx, q.correct, q.explanation);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, idx, correctIdx, explanation) {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true); // Boshqa bosilmasin
+
+            const fb = document.getElementById('feedback');
+            fb.style.display = 'block';
+
+            if (idx === correctIdx) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score-display').innerText = `Ball: ${score}`;
+                fb.innerText = "✅ To'g'ri! " + explanation;
+                fb.style.backgroundColor = "#d4edda";
+                fb.style.color = "#155724";
+                tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                btn.classList.add('wrong');
+                btns[correctIdx].classList.add('correct'); // To'g'risini ko'rsatish
+                fb.innerText = "❌ Noto'g'ri. " + explanation;
+                fb.style.backgroundColor = "#f8d7da";
+                fb.style.color = "#721c24";
+                tg.HapticFeedback.notificationOccurred('error');
+            }
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            document.getElementById('result-message').innerHTML = `Siz ${questions.length} ta savoldan <b>${score}</b> tasini topdingiz.`;
+        }
+    </script>
+</body>
+</html>
