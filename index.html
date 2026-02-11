@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarix Testlari</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+            padding: 20px;
+            text-align: center;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #fff);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .option {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            color: var(--tg-theme-text-color, #000);
+            border: 1px solid #ccc;
+        }
+        .hidden { display: none; }
+        #result { font-weight: bold; font-size: 18px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>Tarix Testlari</h1>
+    
+    <div id="quiz-container">
+        <p id="question-text" style="font-size: 18px; margin-bottom: 20px;">Savol yuklanmoqda...</p>
+        <div id="options"></div>
+    </div>
+
+    <div id="result" class="hidden"></div>
+    <button id="restart-btn" class="btn hidden" onclick="restartQuiz()">Qayta boshlash</button>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Ilovani to'liq ekranga yoyish
+
+        // TEST SAVOLLARI (Shu yerni o'zgartirib ko'paytirasiz)
+        const questions = [
+            {
+                text: "Amir Temur nechanchi yilda tug'ilgan?",
+                options: ["1336-yil", "1441-yil", "1346-yil", "1220-yil"],
+                correct: 0 // 0 - bu birinchi variant to'g'ri degani
+            },
+            {
+                text: "Mirzo Ulug'bek rasadxonasi qaysi shaharda joylashgan?",
+                options: ["Buxoro", "Samarqand", "Xiva", "Qo'qon"],
+                correct: 1 // 1 - bu ikkinchi variant
+            },
+            {
+                text: "O'zbekiston BMTga qachon a'zo bo'lgan?",
+                options: ["1991-yil 1-sentyabr", "1992-yil 2-mart", "1992-yil 8-dekabr", "1993-yil 4-yanvar"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById("question-text").innerText = q.text;
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "btn option";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (selectedIndex === questions[currentQuestionIndex].correct) {
+                score++;
+                tg.showPopup({ title: "To'g'ri!", message: "Javobingiz to'g'ri.", buttons: [{type: "ok"}] });
+            } else {
+                tg.showPopup({ title: "Xato!", message: "Afsuski, noto'g'ri javob.", buttons: [{type: "close"}] });
+            }
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("quiz-container").classList.add("hidden");
+            const resultDiv = document.getElementById("result");
+            resultDiv.classList.remove("hidden");
+            resultDiv.innerHTML = `Test tugadi!<br>Siz ${questions.length} ta savoldan ${score} tasini topdingiz.`;
+            document.getElementById("restart-btn").classList.remove("hidden");
+        }
+
+        function restartQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+            document.getElementById("quiz-container").classList.remove("hidden");
+            document.getElementById("result").classList.add("hidden");
+            document.getElementById("restart-btn").classList.add("hidden");
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
